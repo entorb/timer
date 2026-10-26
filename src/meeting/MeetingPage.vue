@@ -326,6 +326,7 @@ function setStart(value: InputValue) {
     </q-expansion-item>
 
     <StatsLine
+      v-if="!running"
       :origin="ORIGIN"
     />
   </q-page>

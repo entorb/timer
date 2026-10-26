@@ -238,6 +238,7 @@ function confirmDeleteAll() {
     </q-list>
 
     <StatsLine
+      v-if="target === 0"
       :origin="ORIGIN"
     />
   </q-page>
