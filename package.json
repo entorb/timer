@@ -1,0 +1,62 @@
+{
+  "name": "timer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26",
+    "pnpm": ">=12.21.0"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "e2e:install": "playwright install --only-shell chromium",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "preview": "vite preview",
+    "build:preview": "vite build && vite preview"
+  },
+  "browserslist": [
+    "iOS >= 15",
+    "Safari >= 15",
+    "> 0.5%",
+    "not dead"
+  ],
+  "packageManager": "pnpm@12.29.0",
+  "dependencies": {
+    "@quasar/extras": "^2.1.0",
+    "@sentry/vue": "^11.27.0",
+    "echarts": "^6.1.0",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.47",
+    "vue-echarts": "^8.4.0",
+    "vue-router": "^5.7.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.0",
+    "@quasar/vite-plugin": "^2.0.2",
+    "@tsconfig/node26": "^26.0.2",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "globals": "^17.15.0",
+    "jiti": "^2.7.0",
+    "jsdom": "^31.3.0",
+    "knip": "^6.56.0",
+    "sass-embedded": "^1.109.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}
