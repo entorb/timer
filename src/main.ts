@@ -49,6 +49,14 @@ if (navigator.onLine)
   Sentry.init({
     app,
     dsn: "https://94e85103ca60ae8be4e92e873b325a31@o4507139041525760.ingest.de.sentry.io/4512292162109520",
+    // No personal data: v11 defaults collect IP/user info, cookies, headers and bodies
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { request: false, response: false },
+      httpBodies: [],
+      urlQueryParams: false,
+    },
   })
 
 app
