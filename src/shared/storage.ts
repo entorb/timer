@@ -11,14 +11,45 @@ export function readJson<T>(key: string, fallback: T): T {
   }
 }
 
-// null removes the key
-export function writeJson(key: string, value: unknown) {
+// null removes the key; returns false if storage is unavailable
+export function writeJson(key: string, value: unknown): boolean {
   try {
     if (value == null) localStorage.removeItem(key)
     else localStorage.setItem(key, JSON.stringify(value))
+    return true
   } catch (e) {
     Sentry.captureException(e) // not persisted
+    return false
   }
+}
+
+// all persistent tmr-* data
+export function exportData(): Record<string, unknown> {
+  const data: Record<string, unknown> = {}
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i)
+    if (key == null || !key.startsWith("tmr-")) continue
+    data[key] = readJson(key, null)
+  }
+  return data
+}
+
+// replace all tmr-* data with the imported object
+// preserves previous data and returns false if replacement writes fail
+export function importData(data: Record<string, unknown>): boolean {
+  const previous = exportData()
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i)
+    if (key != null && key.startsWith("tmr-")) localStorage.removeItem(key)
+  }
+  let ok = true
+  for (const [key, value] of Object.entries(data)) {
+    if (key.startsWith("tmr-") && !writeJson(key, value)) ok = false
+  }
+  if (!ok) {
+    for (const [key, value] of Object.entries(previous)) writeJson(key, value)
+  }
+  return ok
 }
 
 const KEY_SETTINGS = "tmr-settings"

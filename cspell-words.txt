@@ -3,6 +3,7 @@ ablage
 abziehen
 accesscounts
 addieren
+adressleiste
 aktionen
 aktuellen
 aktueller
@@ -66,6 +67,8 @@ erscheint
 esbuild
 etappen
 etwas
+exportieren
+exportiert
 feddich
 fehlgeschlagen
 fertig
@@ -83,6 +86,7 @@ gefällt
 gegen
 gehen
 gejoggt
+geladen
 gemeinsamer
 gemessen
 gemessener
@@ -111,6 +115,9 @@ hinzufügen
 hochzählen
 hätte
 iconsets
+Importdatei
+importieren
+importiert
 insgesamt
 installieren
 intervall
@@ -208,6 +215,7 @@ schätzt
 segs
 sehr
 seit
+selfcheck
 setze
 setzen
 shfmt
@@ -256,6 +264,7 @@ ungültige
 unixtime
 unplugin
 unshifted
+unstub
 unten
 untergang
 unweighted

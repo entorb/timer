@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { mdiHome, mdiInformationOutline, mdiShareVariant, mdiThemeLightDark } from "@quasar/extras/mdi-v7"
+import { mdiExport, mdiHome, mdiImport, mdiInformationOutline, mdiShareVariant, mdiThemeLightDark } from "@quasar/extras/mdi-v7"
+import * as Sentry from "@sentry/vue"
 import { copyToClipboard, useQuasar } from "quasar"
 import { computed, ref } from "vue"
 import { useRoute } from "vue-router"
-
 import { tabs } from "./router.ts"
 import { lang, t, toggleLang } from "./shared/i18n.ts"
 import { type InstallPlatform, installPlatform } from "./shared/installPlatform.ts"
-import { readSettings, updateSettings } from "./shared/storage.ts"
+import { exportData, importData, readSettings, updateSettings } from "./shared/storage.ts"
 
 const $q = useQuasar()
 const route = useRoute()
 const showInfo = ref(false)
+const importFile = ref<HTMLInputElement>()
 const currentTab = computed(() => tabs.find((tab) => tab.path === route.path))
 
 // undefined: keep "auto"
@@ -21,6 +22,60 @@ if (storedDark != null) $q.dark.set(storedDark)
 function toggleDark() {
   $q.dark.toggle()
   updateSettings({ dark: $q.dark.isActive })
+}
+
+function exportAll() {
+  try {
+    const json = JSON.stringify(exportData(), null, 2)
+    const blob = new Blob([json], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `timer-export-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    $q.notify({ message: t("Data exported", "Daten exportiert"), timeout: 2000 })
+  } catch (e) {
+    /* c8 ignore next 3 */
+    Sentry.captureException(e)
+    $q.notify({ message: t("Export failed", "Export fehlgeschlagen"), type: "negative", timeout: 4000 })
+  }
+}
+
+function triggerImport() {
+  importFile.value?.click()
+}
+
+// only tmr-* keys are a legitimate backup; an empty object is valid too
+function isValidBackup(data: unknown): data is Record<string, unknown> {
+  if (data == null || typeof data !== "object" || Array.isArray(data)) return false
+  return Object.entries(data).every(([key]) => key.startsWith("tmr-"))
+}
+
+async function onImportFile() {
+  const file = importFile.value?.files?.[0]
+  if (file == null) return
+  try {
+    const text = await new Promise<string>((res, rej) => {
+      const reader = new FileReader()
+      reader.onload = () => res(reader.result as string)
+      reader.onerror = () => rej(reader.error)
+      reader.readAsText(file)
+    })
+    const data = JSON.parse(text)
+    if (!isValidBackup(data)) throw new Error("invalid import")
+    const ok = importData(data)
+    if (!ok) throw new Error("import failed")
+    $q.notify({
+      message: t("Data imported - app reloads", "Daten importiert - App wird neu geladen"),
+      timeout: 2000,
+    })
+    location.reload()
+  } catch (e) {
+    $q.notify({ message: t("Invalid import file", "Ungültige Importdatei"), type: "negative", timeout: 4000 })
+    /* c8 ignore next 3 */
+    Sentry.captureException(e)
+  }
 }
 
 /* c8 ignore next 10 */
@@ -117,6 +172,15 @@ const installHint = computed(() => installHints[installPlatform()]())
       </q-toolbar>
     </q-header>
 
+    <input
+      ref="importFile"
+      type="file"
+      accept=".json"
+      style="display: none"
+      :aria-label="t('Import all data file', 'Importdatei für alle Daten')"
+      @change="onImportFile"
+    />
+
     <q-page-container>
       <router-view v-slot="{ Component }">
         <!-- keep pages alive, so timers keep running and ringing on other tabs -->
@@ -200,6 +264,20 @@ const installHint = computed(() => installHints[installPlatform()]())
           </template>
         </q-card-section>
         <q-card-actions align="right">
+          <q-btn
+            type="button"
+            flat
+            :icon="mdiExport"
+            :label="t('Export data', 'Daten exportieren')"
+            @click="exportAll"
+          />
+          <q-btn
+            type="button"
+            flat
+            :icon="mdiImport"
+            :label="t('Import data', 'Daten importieren')"
+            @click="triggerImport"
+          />
           <q-btn
             type="button"
             flat
