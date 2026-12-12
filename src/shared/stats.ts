@@ -55,7 +55,7 @@ async function send(origin: string): Promise<boolean> {
   }
 }
 
-export function parsePending(raw: string | null): Record<string, number> {
+function parsePending(raw: string | null): Record<string, number> {
   try {
     const data: unknown = JSON.parse(raw ?? "{}")
     if (typeof data !== "object" || data === null || Array.isArray(data)) return {}
