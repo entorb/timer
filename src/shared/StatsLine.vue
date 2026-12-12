@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue"
 import { t } from "./i18n.ts"
-import type { StatsDataType } from "./stats.ts"
-import { statsRead } from "./stats.ts"
+import { type StatsData, statsRead } from "./stats.ts"
 
 
 const props = defineProps<{ origin: string }>()
 
-const stats = ref<StatsDataType>()
+const stats = ref<StatsData | null>()
 
 onMounted(async () => {
   stats.value = await statsRead(props.origin)
