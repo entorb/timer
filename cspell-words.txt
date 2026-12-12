@@ -208,6 +208,7 @@ schätzt
 segs
 sehr
 seit
+selfcheck
 setze
 setzen
 shfmt
@@ -256,6 +257,7 @@ ungültige
 unixtime
 unplugin
 unshifted
+unstub
 unten
 untergang
 unweighted
