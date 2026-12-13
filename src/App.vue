@@ -6,6 +6,7 @@ import { useRoute } from "vue-router"
 
 import { tabs } from "./router.ts"
 import { lang, t, toggleLang } from "./shared/i18n.ts"
+import { type InstallPlatform, installPlatform } from "./shared/installPlatform.ts"
 import { readSettings, updateSettings } from "./shared/storage.ts"
 
 const $q = useQuasar()
@@ -37,24 +38,15 @@ const isInstalled =
   globalThis.matchMedia("(display-mode: standalone)").matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true
 
-const installSteps = computed(() => [
-  {
-    platform: "Android",
-    how: t('Menu (3 dots) -> "Add to Home screen"', 'Menü (3 Punkte) → "Zum Startbildschirm hinzufügen"'),
-  },
-  {
-    platform: "Windows",
-    how: t("Chrome or Edge -> Install", "Chrome oder Edge -> Installieren"),
-  },
-  {
-    platform: "iPhone",
-    how: t("Safari -> Share -> Add to Home Screen", "Safari -> Teilen -> Zum Home-Bildschirm"),
-  },
-  {
-    platform: "MacOS",
-    how: t("Safari -> File -> Add to Dock", "Safari -> Ablage -> Zum Dock hinzufügen"),
-  },
-])
+const installHints: Record<InstallPlatform, () => string> = {
+  android: () =>
+    t('Chrome menu (3 dots) → "Add to Home screen"', 'Chrome-Menü (3 Punkte) → "Zum Startbildschirm hinzufügen"'),
+  ios: () => t('Safari share icon → "Add to Home Screen"', 'Safari Teilen-Symbol → "Zum Home-Bildschirm"'),
+  mac: () => t('Safari → File → "Add to Dock"', 'Safari → Ablage → "Zum Dock hinzufügen"'),
+  desktop: () =>
+    t("Chrome or Edge → install icon in address bar", "Chrome oder Edge → Installieren-Symbol in der Adressleiste"),
+}
+const installHint = computed(() => installHints[installPlatform()]())
 </script>
 
 <template>
@@ -149,17 +141,9 @@ const installSteps = computed(() => [
           >
             {{ t("Install as app", "Als App installieren") }}
           </div>
-          <ul
-            v-if="!isInstalled"
-            class="q-pl-md"
-          >
-            <li
-              v-for="step in installSteps"
-              :key="step.platform"
-            >
-              <b>{{ step.platform }}</b>: {{ step.how }}
-            </li>
-          </ul>
+          <p v-if="!isInstalled">
+            {{ installHint }}
+          </p>
           <template v-if="lang === 'de'">
             <p>
               Deine Daten werden nur auf deinem Gerät gespeichert. Auf dem Server werden nur anonyme
