@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mdiClose } from "@quasar/extras/mdi-v7"
+import { mdiDelete } from "@quasar/extras/mdi-v7"
 import { confirmDialog } from "./confirm.ts"
 import { t } from "./i18n.ts"
 
@@ -15,7 +15,7 @@ const emit = defineEmits<{ confirmed: [] }>()
     flat
     round
     color="negative"
-    :icon="mdiClose"
+    :icon="mdiDelete"
     :aria-label="label"
     @click="confirmDialog(t('Delete all?', 'Alle löschen?'), () => emit('confirmed'))"
   />

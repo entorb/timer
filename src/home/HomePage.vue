@@ -29,6 +29,9 @@ const endLabel = (r: Running) => {
   return formatDateTime(new Date(r.endTs), r.ms >= DAY_MS)
 }
 
+// milliseconds left: countdowns to end, everything else its ms; least time left first
+const left = (r: Running) => (r.endTs == null ? r.ms : r.endTs - now.value)
+
 const PHASES: Record<string, typeof POMO_PHASES | typeof WO_PHASES> = {
   "/pomodoro": POMO_PHASES,
   "/workout": WO_PHASES,
@@ -36,18 +39,22 @@ const PHASES: Record<string, typeof POMO_PHASES | typeof WO_PHASES> = {
 const phaseLabel = (path: string, phase?: string): string =>
   phase == null ? "" : ((PHASES[path]?.value as Record<string, { label: string }>)?.[phase]?.label ?? "")
 const items = computed(() =>
-  running.value.map((r) => {
-    const tab = tabs.find((tb) => tb.path === r.path)
-    return {
-      ...r,
-      icon: tab?.icon,
-      title: r.label ?? (tab == null ? "" : t(tab.name, tab.nameDe)),
-      phase: phaseLabel(r.path, r.phase),
-      lap: r.lapMs == null ? "" : formatClock(r.lapMs),
-      time: timeLabel(r),
-      end: endLabel(r),
-    }
-  }),
+  running.value
+    .slice()
+    .sort((a, b) => left(a) - left(b))
+    .map((r) => {
+      const tab = tabs.find((tb) => tb.path === r.path)
+      return {
+        ...r,
+        id: `${r.path}|${r.label ?? ""}`,
+        icon: tab?.icon,
+        title: r.label ?? (tab == null ? "" : t(tab.name, tab.nameDe)),
+        phase: phaseLabel(r.path, r.phase),
+        lap: r.lapMs == null ? "" : formatClock(r.lapMs),
+        time: timeLabel(r),
+        end: endLabel(r),
+      }
+    }),
 )
 </script>
 
@@ -70,8 +77,8 @@ const items = computed(() =>
       style="max-width: 600px"
     >
       <q-item
-        v-for="(item, i) in items"
-        :key="i"
+        v-for="item in items"
+        :key="item.id"
         clickable
         :to="item.path"
       >
