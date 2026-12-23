@@ -59,6 +59,7 @@ ereignis
 ereignisse
 ereignissen
 erfasst
+erhöhen
 erlangen
 erledigt
 erneut
@@ -274,6 +275,7 @@ verfügbar
 vergangen
 verlauf
 verloren
+verringern
 verwenden
 vite
 vitest
