@@ -36,6 +36,24 @@ export const DEFAULT_WORKOUT: Workout = {
 
 export const autoName = (w: Omit<Workout, "id" | "name">) => `${w.work}/${w.rest}x${w.reps}`
 
+// step grid per value range: min–max with the given step
+// rest: 0–10 step 1, 10–30 step 5, 30–90 step 15, 90–300 step 30
+export type StepRange = { min: number; max: number; step: number }
+export const REST_STEPS: StepRange[] = [
+  { min: 0, max: 10, step: 1 },
+  { min: 10, max: 30, step: 5 },
+  { min: 30, max: 90, step: 15 },
+  { min: 90, max: 300, step: 30 },
+]
+// individual setting: same grid as rest today, but work cannot be 0
+export const WORK_STEPS: StepRange[] = [
+  { min: 1, max: 10, step: 1 },
+  { min: 10, max: 30, step: 5 },
+  { min: 30, max: 90, step: 15 },
+  { min: 90, max: 300, step: 30 },
+]
+export const REPS_STEPS: StepRange[] = [{ min: 1, max: 10, step: 1 }]
+
 export const ORIGIN = "tmr-wo"
 export const KEY_WORKOUTS = "tmr-wo-workouts"
 export const KEY_SELECTED = "tmr-wo-selected"

@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { mdiPause, mdiPlay, mdiRestart, mdiSkipNext, mdiSkipPrevious } from "@quasar/extras/mdi-v7"
+import { mdiCheck, mdiClose, mdiPause, mdiPlay, mdiRestart, mdiSkipNext, mdiSkipPrevious } from "@quasar/extras/mdi-v7"
+import { useQuasar } from "quasar"
 import { computed, ref, watch, watchEffect } from "vue"
 import { t } from "@/shared/i18n.ts"
 import ListSelect from "@/shared/ListSelect.vue"
+import NumberStepper from "@/shared/NumberStepper.vue"
 import ProgressRing from "@/shared/ProgressRing.vue"
 import StatsLine from "@/shared/StatsLine.vue"
 import { formatClock } from "@/shared/time.ts"
 import { PHASES, useWorkout } from "./useWorkout.ts"
 import type { Phase } from "./workout.ts"
-import { autoName, formatPhaseTime, ORIGIN } from "./workout.ts"
+import { autoName, formatPhaseTime, ORIGIN, REPS_STEPS, REST_STEPS, WORK_STEPS } from "./workout.ts"
 
+const $q = useQuasar()
 const { workouts, selectedId, workout, running, pos, total, elapsedMs, toggle, reset, skip, save, remove } =
   useWorkout()
 
@@ -192,41 +195,35 @@ function submit() {
       />
     </div>
 
-    <q-dialog v-model="dialog">
-      <q-card style="width: 400px; max-width: 90vw">
-        <q-form @submit="submit">
-          <q-card-section>
+    <q-dialog
+      v-model="dialog"
+      :maximized="$q.screen.lt.sm"
+    >
+      <q-card class="wo-dialog-card column">
+        <q-form
+          class="column col"
+          @submit="submit"
+        >
+          <q-card-section class="q-pb-sm">
             <div class="text-h6 text-weight-bold">
               {{ editId == null ? t("New workout", "Neues Workout") : t("Edit workout", "Workout bearbeiten") }}
             </div>
           </q-card-section>
-          <q-card-section class="q-pt-none q-gutter-y-md">
-            <q-input
+          <q-card-section class="q-pt-none col column justify-evenly q-gutter-y-md">
+            <NumberStepper
               v-model.number="form.work"
               :label="t('Work (s)', 'Arbeit (s)')"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              outlined
-              input-class="text-h6"
+              :steps="WORK_STEPS"
             />
-            <q-input
+            <NumberStepper
               v-model.number="form.rest"
               :label="t('Rest (s)', 'Pause (s)')"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              outlined
-              input-class="text-h6"
+              :steps="REST_STEPS"
             />
-            <q-input
+            <NumberStepper
               v-model.number="form.reps"
               :label="t('Repetitions', 'Wiederholungen')"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              outlined
-              input-class="text-h6"
+              :steps="REPS_STEPS"
             />
             <q-input
               v-model="form.name"
@@ -239,18 +236,22 @@ function submit() {
             <q-btn
               v-close-popup
               type="button"
-              flat
-              :label="t('Cancel', 'Abbrechen')"
-              class="text-body1"
+              outline
+              color="negative"
+              :icon="mdiClose"
+              :aria-label="t('Cancel', 'Abbrechen')"
+              class="wo-action-btn"
             />
             <q-space />
             <q-btn
               id="btn-wo-save"
               type="submit"
-              color="primary"
+              unelevated
+              color="positive"
               :disable="!valid"
-              :label="t('Save', 'Speichern')"
-              class="text-body1"
+              :icon="mdiCheck"
+              :aria-label="t('Save', 'Speichern')"
+              class="wo-action-btn"
             />
           </q-card-actions>
         </q-form>
@@ -286,6 +287,31 @@ function submit() {
   }
   .wo-time {
     font-size: clamp(3rem, 16dvh, 6.2rem);
+  }
+}
+
+.wo-action-btn {
+  min-width: 72px;
+  min-height: 48px;
+}
+
+/* desktop: give the edit dialog room to breathe */
+.wo-dialog-card {
+  width: 560px;
+  max-width: 92vw;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+/* mobile: full-screen edit dialog, portrait and landscape phones */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  .wo-dialog-card {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    margin: 0;
   }
 }
 </style>

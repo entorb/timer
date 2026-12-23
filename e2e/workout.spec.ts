@@ -9,8 +9,8 @@ it("Workout: prepare, work, add persists", async ({ page }) => {
   await expect(page.locator("#wo-phase")).toHaveText("Work")
   await page.getByRole("button", { name: "Pause" }).click()
   await page.getByRole("button", { name: "Add: Workout" }).click()
-  await page.getByLabel("Work (s)").fill("180")
-  await page.getByLabel("Rest (s)").fill("30")
+  await page.getByRole("spinbutton", { name: "Work (s)" }).fill("180")
+  await page.getByRole("spinbutton", { name: "Rest (s)" }).fill("30")
   await page.locator("#btn-wo-save").click()
   await expect(page.getByText("180/30x4")).toBeVisible()
   const count = () =>
