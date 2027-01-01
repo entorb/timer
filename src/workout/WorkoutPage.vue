@@ -67,6 +67,8 @@ const round = computed(() =>
     ? ""
     : `${pos.value.rep}/${workout.value.reps}`,
 )
+// last work round: round and total are hidden, only the remaining time shows -> make it bigger
+const lastRound = computed(() => pos.value.phase === "work" && pos.value.rep === workout.value.reps)
 
 // create / edit dialog; editId null = create
 const dialog = ref(false)
@@ -139,6 +141,7 @@ function submit() {
           >{{ round }}</span>
           <span
             id="wo-time"
+            :class="{ 'wo-time--last': lastRound }"
             class="wo-time"
           >{{ display }}</span>
           <span
@@ -271,6 +274,9 @@ function submit() {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.wo-time--last {
+  font-size: clamp(5rem, 24vw, 7.5rem);
+}
 
 /* phone landscape: ring left, title / phase / controls right */
 @media (orientation: landscape) and (max-height: 500px) {
@@ -287,6 +293,9 @@ function submit() {
   }
   .wo-time {
     font-size: clamp(3rem, 16dvh, 6.2rem);
+  }
+  .wo-time--last {
+    font-size: clamp(4rem, 20dvh, 7.5rem);
   }
 }
 
