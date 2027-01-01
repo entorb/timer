@@ -2,7 +2,6 @@
 import { mdiCheck, mdiDelete, mdiDotsVertical, mdiPencil, mdiPlus } from "@quasar/extras/mdi-v7"
 import { ref } from "vue"
 import { confirmDialog } from "@/shared/confirm.ts"
-import DeleteAllButton from "@/shared/DeleteAllButton.vue"
 import { t } from "@/shared/i18n.ts"
 import StatsLine from "@/shared/StatsLine.vue"
 import { formatDateTime, hhmm, isoDay, secondsToString } from "@/shared/time.ts"
@@ -84,16 +83,6 @@ function submit() {
         />
       </div>
     </form>
-
-    <div
-      v-if="events.length > 0"
-      class="row justify-center"
-    >
-      <DeleteAllButton
-        :label="t('Delete all events', 'Alle Ereignisse löschen')"
-        @confirmed="events = []"
-      />
-    </div>
 
     <q-list
       v-if="events.length > 0"
